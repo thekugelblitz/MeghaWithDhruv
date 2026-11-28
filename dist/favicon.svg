@@ -1,0 +1,25 @@
+<svg viewBox="286 150 96 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="286" y="150" width="96" height="84" rx="18" fill="#fbf4e8" />
+  <defs>
+    <linearGradient id="favGold" x1="290" y1="152" x2="378" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c29538" />
+      <stop offset="50%" stop-color="#9e7320" />
+      <stop offset="100%" stop-color="#7a5410" />
+    </linearGradient>
+  </defs>
+  <g stroke="url(#favGold)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path
+      d="M294 176 C303 162, 323 156, 335 162 C326 175, 313 193, 304 205 C318 189, 337 167, 351 157 C344 172, 334 190, 330 202 C342 187, 359 167, 374 155 C364 172, 353 192, 351 203 C350 208, 355 209, 362 204"
+      stroke-width="2.9"
+    />
+    <path
+      d="M329 161 C316 157, 297 166, 293 178 C290 186, 297 190, 307 186 C319 182, 333 175, 345 174"
+      stroke-width="1.75"
+    />
+    <path
+      d="M338 179 C329 194, 319 212, 311 224 C325 224, 345 219, 353 205 C360 193, 352 181, 336 181 C318 181, 302 194, 301 209 C300 223, 314 231, 330 227 C343 224, 353 214, 356 203"
+      stroke-width="2.8"
+    />
+    <path d="M300 225 C307 222, 316 222, 324 224" stroke-width="1.7" />
+  </g>
+</svg>
