@@ -1,8 +1,10 @@
 node_modules
+.vite
 .env
 .env.local
 .env.*.local
 *.log
+*.zip
 .DS_Store
 Thumbs.db
 megha_dhruv_wedding_website (11).tsx

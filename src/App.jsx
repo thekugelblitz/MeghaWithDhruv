@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Camera,
-  Image as ImageIcon,
-  User,
-  Menu,
-  X,
-  ChevronDown,
-  QrCode,
-  Copy,
-  Sparkles,
-  Smartphone,
+import { 
+  Camera, 
+  Image as ImageIcon, 
+  User, 
+  Menu, 
+  X, 
+  ChevronDown, 
+  QrCode, 
+  Copy, 
+  Sparkles, 
+  Smartphone, 
   ExternalLink,
   Check,
   Plus,
@@ -17,85 +17,40 @@ import {
   MapPin
 } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useScroll } from 'framer-motion';
-import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app';
-import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, type Auth } from 'firebase/auth';
-import { getFirestore, collection, addDoc, onSnapshot, type Firestore } from 'firebase/firestore';
-
-interface PhotoItem {
-  id: string;
-  userId: string;
-  imageData: string;
-  createdAt: number;
-  caption?: string;
-}
-
-interface MemoryItem {
-  id: string;
-  image: string;
-  fallbackImage: string;
-  caption: string;
-  dateOrPlace: string;
-}
-
-interface AppUser {
-  uid: string;
-}
-
-interface TiltWrapperProps {
-  children: React.ReactNode;
-  className?: string;
-}
+import { initializeApp } from 'firebase/app';
+import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'firebase/auth';
+import { getFirestore, collection, addDoc, onSnapshot } from 'firebase/firestore';
 
 // --- Configuration & Constants ---
 // Automatic Guest POV Photo Reveal Date: February 13th, 2027 (Morning after the Feb 12th Wedding)
-const WEDDING_DATE = new Date('2027-02-13T00:00:00');
+const WEDDING_DATE = new Date('2027-02-13T00:00:00'); 
 // Wedding Ceremony Start Date & Time for RSVP Countdown: February 12th, 2027 at 4:00 PM
 const WEDDING_CEREMONY_DATE = new Date('2027-02-12T16:00:00');
 const MAX_PHOTOS_PER_USER = 25;
 
-// Safe Firebase Initialization with graceful fallback for static/preview mode
-let app: FirebaseApp | null = null;
-let auth: Auth | null = null;
-let db: Firestore | null = null;
-
-const appId =
-  typeof __app_id !== 'undefined'
-    ? __app_id
-    : import.meta.env.VITE_APP_ID || 'megha-dhruv-wedding';
-
-function resolveFirebaseConfig(): FirebaseOptions | null {
-  if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-    return JSON.parse(__firebase_config) as FirebaseOptions;
-  }
-  if (import.meta.env.VITE_FIREBASE_CONFIG) {
-    return JSON.parse(import.meta.env.VITE_FIREBASE_CONFIG) as FirebaseOptions;
-  }
-  if (import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_PROJECT_ID) {
-    return {
-      apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-      storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-      messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-      appId: import.meta.env.VITE_FIREBASE_APP_ID,
-    };
-  }
-  return null;
-}
+// Safe Firebase Initialization with Vite env support & graceful fallback for preview mode
+let app = null;
+let auth = null;
+let db = null;
+const appId = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_APP_ID)
+  || (typeof __app_id !== 'undefined' ? __app_id : 'megha-dhruv-wedding');
 
 try {
-  const rawConfig = resolveFirebaseConfig();
+  const envConfig = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_FIREBASE_CONFIG : null;
+  const globalConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+  const rawStr = envConfig || globalConfig;
+  const rawConfig = rawStr ? (typeof rawStr === 'string' ? JSON.parse(rawStr) : rawStr) : null;
   if (rawConfig && rawConfig.apiKey) {
     app = initializeApp(rawConfig);
     auth = getAuth(app);
     db = getFirestore(app);
   }
 } catch (err) {
-  console.warn('Firebase preview fallback active:', err);
+  console.warn("Firebase preview fallback active:", err);
 }
 
 // Initial sample Indian wedding POV snaps so the gallery feels alive in preview
-const INITIAL_SAMPLE_PHOTOS: PhotoItem[] = [
+const INITIAL_SAMPLE_PHOTOS = [
   {
     id: 'sample-1',
     userId: 'guest-sample-1',
@@ -119,111 +74,103 @@ const INITIAL_SAMPLE_PHOTOS: PhotoItem[] = [
   }
 ];
 
-// --- Memories Polaroid Slots (Mapped to your 10 uploaded couple photos + editable captions) ---
-const INITIAL_MEMORIES_POLAROIDS: MemoryItem[] = [
+// --- Memories Polaroid Slots (Ordered 1-10 from images/ + editable captions) ---
+const INITIAL_MEMORIES_POLAROIDS = [
   {
     id: 'mem-1',
-    image: 'IMG_5315_2.jpg',
+    image: 'images/IMG_1842.jpeg',
     fallbackImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85',
-    caption: 'Toronto Harbourfront Sunset',
-    dateOrPlace: 'Toronto • #01'
+    caption: 'City Lights & First Smiles',
+    dateOrPlace: 'Date Night • #01'
   },
   {
     id: 'mem-2',
-    image: 'IMG_9741_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85',
-    caption: 'Candlelight Concert Evening',
-    dateOrPlace: 'Date Night • #02'
+    image: 'images/IMG_5315.JPG',
+    fallbackImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85',
+    caption: 'Toronto Harbourfront Sunset',
+    dateOrPlace: 'Toronto • #02'
   },
   {
     id: 'mem-3',
-    image: 'IMG_5322_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=85',
-    caption: 'Festive Garba & Navratri Nights',
-    dateOrPlace: 'Celebrations • #03'
+    image: 'images/IMG_9741.jpeg',
+    fallbackImage: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85',
+    caption: 'Candlelight Concert Evening',
+    dateOrPlace: 'Date Night • #03'
   },
   {
     id: 'mem-4',
-    image: 'IMG_7280_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=85',
-    caption: 'Golden Hour Archway Stroll',
-    dateOrPlace: 'Guild Park • #04'
+    image: 'images/IMG_5322.jpeg',
+    fallbackImage: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=85',
+    caption: 'Festive Garba & Navratri Nights',
+    dateOrPlace: 'Celebrations • #04'
   },
   {
     id: 'mem-5',
-    image: 'IMG_2101_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=85',
-    caption: 'First Trip Together to Vancouver',
-    dateOrPlace: 'Whistler / BC • #05'
+    image: 'images/IMG_7280.jpeg',
+    fallbackImage: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=85',
+    caption: 'Golden Hour Archway Stroll',
+    dateOrPlace: 'Guild Park • #05'
   },
   {
     id: 'mem-6',
-    image: 'IMG_7938_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=900&q=85',
-    caption: 'Overlooking the Lake & Pines',
-    dateOrPlace: 'Weekend Escape • #06'
+    image: 'images/IMG_2101.jpeg',
+    fallbackImage: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=85',
+    caption: 'First Trip Together to Vancouver',
+    dateOrPlace: 'Whistler / BC • #06'
   },
   {
     id: 'mem-7',
-    image: 'IMG_7964_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85',
-    caption: 'Running Along the Shoreline',
-    dateOrPlace: 'Summer • #07'
+    image: 'images/IMG_7938.JPG',
+    fallbackImage: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=900&q=85',
+    caption: 'Overlooking the Lake & Pines',
+    dateOrPlace: 'Weekend Escape • #07'
   },
   {
     id: 'mem-8',
-    image: 'IMG_8026_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=85',
-    caption: 'Walking Side by Side',
-    dateOrPlace: 'Engagement • #08'
+    image: 'images/IMG_7964.jpeg',
+    fallbackImage: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85',
+    caption: 'Running Along the Shoreline',
+    dateOrPlace: 'Summer • #08'
   },
   {
     id: 'mem-9',
-    image: 'IMG_8016_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=900&q=85',
-    caption: 'The Ring & Forever Promise',
-    dateOrPlace: 'She Said Yes • #09'
+    image: 'images/IMG_8026.jpeg',
+    fallbackImage: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=85',
+    caption: 'Walking Side by Side',
+    dateOrPlace: 'Engagement • #09'
   },
   {
     id: 'mem-10',
-    image: 'IMG_8012_2.jpg',
-    fallbackImage: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=85',
-    caption: 'Stone Steps & White Roses',
-    dateOrPlace: 'Chapter Forever • #10'
+    image: 'images/IMG_8016.jpeg',
+    fallbackImage: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=900&q=85',
+    caption: 'The Ring & Forever Promise',
+    dateOrPlace: 'She Said Yes • #10'
   }
 ];
 
 // --- 3D & Animation Components ---
 const FloatingParticles = () => {
-  const [particles] = useState(() =>
-    Array.from({ length: 20 }, () => ({
-      initX: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
-      initY: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000),
-      targetY: Math.random() * -300 - 100,
-      targetX: Math.random() * 200 - 100,
-      peakOpacity: Math.random() * 0.5 + 0.1,
-      duration: 15 + Math.random() * 20,
-      delay: Math.random() * 10
-    }))
-  );
-
+  const [particles] = useState(() => Array.from({ length: 20 }));
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {particles.map((p, i) => (
+      {particles.map((_, i) => (
         <motion.div
           key={i}
           className="absolute w-1 h-1 bg-[#c9a661]/60 rounded-full blur-[1px]"
-          initial={{ x: p.initX, y: p.initY }}
+          initial={{
+            x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
+            y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000),
+          }}
           animate={{
-            y: [null, p.targetY],
-            x: [null, p.targetX],
-            opacity: [0, p.peakOpacity, 0],
+            y: [null, Math.random() * -300 - 100],
+            x: [null, Math.random() * 200 - 100],
+            opacity: [0, Math.random() * 0.5 + 0.1, 0],
           }}
           transition={{
-            duration: p.duration,
+            duration: 15 + Math.random() * 20,
             repeat: Infinity,
-            ease: 'linear',
-            delay: p.delay
+            ease: "linear",
+            delay: Math.random() * 10
           }}
         />
       ))}
@@ -231,15 +178,15 @@ const FloatingParticles = () => {
   );
 };
 
-const TiltWrapper = ({ children, className }: TiltWrapperProps) => {
+const TiltWrapper = ({ children, className }) => {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const mouseXSpring = useSpring(x, { stiffness: 150, damping: 15 });
   const mouseYSpring = useSpring(y, { stiffness: 150, damping: 15 });
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['8deg', '-8deg']);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-8deg', '8deg']);
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["8deg", "-8deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-8deg", "8deg"]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
@@ -253,10 +200,10 @@ const TiltWrapper = ({ children, className }: TiltWrapperProps) => {
     <motion.div
       onMouseMove={handleMouseMove}
       onMouseLeave={() => { x.set(0); y.set(0); }}
-      style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
       className={className}
     >
-      <div style={{ transform: 'translateZ(30px)' }}>
+      <div style={{ transform: "translateZ(30px)" }}>
         {children}
       </div>
     </motion.div>
@@ -389,19 +336,13 @@ const InvitationGaneshMonogram = () => (
   </div>
 );
 
-const compressImage = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
+const compressImage = (file) => {
+  return new Promise((resolve) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.readAsDataURL(file);
     reader.onload = (event) => {
-      const result = event.target?.result;
-      if (typeof result !== 'string') {
-        reject(new Error('Unexpected image read result'));
-        return;
-      }
       const img = new window.Image();
-      img.onerror = () => reject(new Error('Failed to decode image'));
-      img.src = result;
+      img.src = event.target.result;
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const MAX_WIDTH = 600;
@@ -410,39 +351,28 @@ const compressImage = (file: File): Promise<string> => {
         let height = img.height;
 
         if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
+          if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
         } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
-            height = MAX_HEIGHT;
-          }
+          if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
         }
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(result);
-          return;
-        }
         ctx.drawImage(img, 0, 0, width, height);
         resolve(canvas.toDataURL('image/jpeg', 0.6));
       };
     };
-    reader.readAsDataURL(file);
   });
 };
 
 export default function App() {
-  const [user, setUser] = useState<AppUser | null>(null);
-  const [photos, setPhotos] = useState<PhotoItem[]>(INITIAL_SAMPLE_PHOTOS);
-  const [memories, setMemories] = useState<MemoryItem[]>(INITIAL_MEMORIES_POLAROIDS);
+  const [user, setUser] = useState(null);
+  const [photos, setPhotos] = useState(INITIAL_SAMPLE_PHOTOS);
+  const [memories, setMemories] = useState(INITIAL_MEMORIES_POLAROIDS);
   const [toastMessage, setToastMessage] = useState('');
-  const [demoReveal, setDemoReveal] = useState(false);
+  const [demoReveal, setDemoReveal] = useState(false); 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
+  
   // QR Code & Deep-Link States
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [qrLandingBanner, setQrLandingBanner] = useState(false);
@@ -455,53 +385,52 @@ export default function App() {
 
   // Live Wedding Countdown State
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const memoryUploadInputRef = useRef<HTMLInputElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  
+  const fileInputRef = useRef(null);
+  const memoryUploadInputRef = useRef(null);
+  const scrollContainerRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: scrollContainerRef });
 
   // Construct the direct QR URL that jumps straight to the POV Camera section
-  const povDeepLinkUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}?section=pov#pov`
-      : 'https://meghawedsdhruv.com/?section=pov#pov';
+  const povDeepLinkUrl = typeof window !== 'undefined' 
+    ? `${window.location.origin}${window.location.pathname}?section=pov#pov`
+    : 'https://meghawedsdhruv.com/?section=pov#pov';
 
   const qrCodeImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&color=1c1917&bgcolor=f5f5f4&data=${encodeURIComponent(povDeepLinkUrl)}`;
 
   // --- Scroll Progress Mappings (Total: 750vh) ---
-
+  
   // 0.0 - 0.16: Scene 1 (Hero)
   const heroOpacity = useTransform(scrollYProgress, [0, 0.13, 0.16], [1, 1, 0]);
   const heroScale = useTransform(scrollYProgress, [0, 0.16], [1, 0.9]);
-  const heroY = useTransform(scrollYProgress, [0, 0.16], ['0%', '-10%']);
-  const heroPointerEvents = useTransform(scrollYProgress, (pos) => (pos < 0.15 ? 'auto' : 'none'));
+  const heroY = useTransform(scrollYProgress, [0, 0.16], ["0%", "-10%"]);
+  const heroPointerEvents = useTransform(scrollYProgress, pos => pos < 0.15 ? "auto" : "none");
 
   // 0.16 - 0.42: Scene 2 (Memories Polaroid Strip)
   const memoriesOpacity = useTransform(scrollYProgress, [0.16, 0.19, 0.39, 0.42], [0, 1, 1, 0]);
   const memoriesScale = useTransform(scrollYProgress, [0.16, 0.19, 0.39, 0.42], [0.95, 1, 1, 0.95]);
-  const memoriesY = useTransform(scrollYProgress, [0.16, 0.19, 0.39, 0.42], ['4%', '0%', '0%', '-4%']);
-  const memoriesStripX = useTransform(scrollYProgress, [0.19, 0.39], ['4%', '-68%']);
-  const memoriesPointerEvents = useTransform(scrollYProgress, (pos) => (pos > 0.17 && pos < 0.41 ? 'auto' : 'none'));
+  const memoriesY = useTransform(scrollYProgress, [0.16, 0.19, 0.39, 0.42], ["4%", "0%", "0%", "-4%"]);
+  const memoriesStripX = useTransform(scrollYProgress, [0.19, 0.39], ["4%", "-68%"]);
+  const memoriesPointerEvents = useTransform(scrollYProgress, pos => pos > 0.17 && pos < 0.41 ? "auto" : "none");
 
   // 0.42 - 0.60: Scene 3 (Events & Blessings)
   const eventsOpacity = useTransform(scrollYProgress, [0.42, 0.45, 0.57, 0.60], [0, 1, 1, 0]);
   const eventsScale = useTransform(scrollYProgress, [0.42, 0.45, 0.57, 0.60], [0.95, 1, 1, 0.95]);
-  const eventsY = useTransform(scrollYProgress, [0.42, 0.45, 0.57, 0.60], ['5%', '0%', '0%', '-5%']);
-  const eventsPointerEvents = useTransform(scrollYProgress, (pos) => (pos > 0.43 && pos < 0.59 ? 'auto' : 'none'));
+  const eventsY = useTransform(scrollYProgress, [0.42, 0.45, 0.57, 0.60], ["5%", "0%", "0%", "-5%"]);
+  const eventsPointerEvents = useTransform(scrollYProgress, pos => pos > 0.43 && pos < 0.59 ? "auto" : "none");
 
   // 0.60 - 0.80: Scene 4 (POV Camera & Gallery)
   const galleryOpacity = useTransform(scrollYProgress, [0.60, 0.63, 0.77, 0.80], [0, 1, 1, 0]);
   const galleryScale = useTransform(scrollYProgress, [0.60, 0.63, 0.77, 0.80], [0.95, 1, 1, 0.95]);
-  const galleryY = useTransform(scrollYProgress, [0.60, 0.63, 0.77, 0.80], ['5%', '0%', '0%', '-5%']);
-  const galleryPhotosX = useTransform(scrollYProgress, [0.65, 0.75], ['0%', '-65%']);
-  const galleryPointerEvents = useTransform(scrollYProgress, (pos) => (pos > 0.61 && pos < 0.79 ? 'auto' : 'none'));
+  const galleryY = useTransform(scrollYProgress, [0.60, 0.63, 0.77, 0.80], ["5%", "0%", "0%", "-5%"]);
+  const galleryPhotosX = useTransform(scrollYProgress, [0.65, 0.75], ["0%", "-65%"]);
+  const galleryPointerEvents = useTransform(scrollYProgress, pos => pos > 0.61 && pos < 0.79 ? "auto" : "none");
 
   // 0.80 - 1.0: Scene 5 (RSVP)
   const rsvpOpacity = useTransform(scrollYProgress, [0.80, 0.83, 1], [0, 1, 1]);
   const rsvpScale = useTransform(scrollYProgress, [0.80, 0.83, 1], [0.95, 1, 1]);
-  const rsvpY = useTransform(scrollYProgress, [0.80, 0.83, 1], ['5%', '0%', '0%']);
-  const rsvpPointerEvents = useTransform(scrollYProgress, (pos) => (pos > 0.81 ? 'auto' : 'none'));
+  const rsvpY = useTransform(scrollYProgress, [0.80, 0.83, 1], ["5%", "0%", "0%"]);
+  const rsvpPointerEvents = useTransform(scrollYProgress, pos => pos > 0.81 ? "auto" : "none");
 
   // --- Auth & Initial QR Deep-Link Detection ---
   useEffect(() => {
@@ -513,17 +442,17 @@ export default function App() {
     const initAuth = async () => {
       try {
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth!, __initial_auth_token);
+          await signInWithCustomToken(auth, __initial_auth_token);
         } else {
-          await signInAnonymously(auth!);
+          await signInAnonymously(auth);
         }
       } catch (err) {
-        console.error('Auth error:', err);
+        console.error("Auth error:", err);
         setUser({ uid: 'preview-guest-user' });
       }
     };
     initAuth();
-
+    
     const unsubscribe = onAuthStateChanged(auth, (u) => {
       if (u) setUser(u);
     });
@@ -567,31 +496,24 @@ export default function App() {
   useEffect(() => {
     if (!user || !db) return;
     const photosRef = collection(db, 'artifacts', appId, 'public', 'data', 'pov_photos');
-    const unsubPhotos = onSnapshot(
-      photosRef,
-      (snapshot) => {
-        const photoData: PhotoItem[] = [];
-        snapshot.forEach((doc) => {
-          const data = doc.data() as Omit<PhotoItem, 'id'>;
-          photoData.push({ id: doc.id, ...data });
-        });
-        photoData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        if (photoData.length > 0) {
-          setPhotos(photoData);
-        }
-      },
-      (error) => console.error('Error fetching photos:', error)
-    );
+    const unsubPhotos = onSnapshot(photosRef, (snapshot) => {
+      const photoData = [];
+      snapshot.forEach((doc) => photoData.push({ id: doc.id, ...doc.data() }));
+      photoData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (photoData.length > 0) {
+        setPhotos(photoData);
+      }
+    }, (error) => console.error("Error fetching photos:", error));
 
     return () => unsubPhotos();
   }, [user]);
 
-  const showToast = (msg: string) => {
+  const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(''), 3500);
   };
 
-  const scrollToSection = (percentage: number) => {
+  const scrollToSection = (percentage) => {
     setIsMobileMenuOpen(false);
     if (typeof window !== 'undefined') {
       window.scrollTo({
@@ -606,23 +528,23 @@ export default function App() {
     scrollToSection(0.68);
     setQrLandingBanner(true);
     setCameraPulse(true);
-    showToast('QR Scan Simulated! Landed directly on Guest POV Camera.');
+    showToast("QR Scan Simulated! Landed directly on Guest POV Camera.");
   };
 
   const handleCopyLink = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(povDeepLinkUrl);
       setCopiedLink(true);
-      showToast('Direct POV Camera link copied to clipboard!');
+      showToast("Direct POV Camera link copied to clipboard!");
       setTimeout(() => setCopiedLink(false), 2500);
     }
   };
 
-  const handleMemoryCaptionChange = (id: string, newCaption: string) => {
-    setMemories((prev) => prev.map((item) => (item.id === id ? { ...item, caption: newCaption } : item)));
+  const handleMemoryCaptionChange = (id, newCaption) => {
+    setMemories(prev => prev.map(item => item.id === id ? { ...item, caption: newCaption } : item));
   };
 
-  const handleAddMemoryPhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAddMemoryPhotos = async (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
     const newItems = await Promise.all(
@@ -638,12 +560,12 @@ export default function App() {
         };
       })
     );
-    setMemories((prev) => [...prev, ...newItems]);
+    setMemories(prev => [...prev, ...newItems]);
     showToast(`Added ${newItems.length} photo${newItems.length > 1 ? 's' : ''} to Memories!`);
     if (memoryUploadInputRef.current) memoryUploadInputRef.current.value = '';
   };
 
-  const handleRsvpSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleRsvpSubmit = async (e) => {
     e.preventDefault();
 
     if (db && user && user.uid !== 'preview-guest-user') {
@@ -675,12 +597,12 @@ export default function App() {
     showToast(`RSVP sent to meghawithdhruv@gmail.com! WhatsApp confirmation will go to ${rsvpForm.whatsapp}.`);
   };
 
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     const currentUid = user?.uid || 'preview-guest-user';
-    const myPhotosCount = photos.filter((p) => p.userId === currentUid).length;
+    const myPhotosCount = photos.filter(p => p.userId === currentUid).length;
     if (myPhotosCount >= MAX_PHOTOS_PER_USER) {
       showToast("You've reached the maximum of 25 photos!");
       return;
@@ -690,7 +612,7 @@ export default function App() {
     setCameraPulse(false);
     try {
       const compressedBase64 = await compressImage(file);
-      const newPhotoObj: PhotoItem = {
+      const newPhotoObj = {
         id: `local-${Date.now()}`,
         userId: currentUid,
         imageData: compressedBase64,
@@ -705,12 +627,12 @@ export default function App() {
           createdAt: Date.now()
         });
       } else {
-        setPhotos((prev) => [newPhotoObj, ...prev]);
+        setPhotos(prev => [newPhotoObj, ...prev]);
       }
-      showToast('Photo snapped! Developing on Feb 13th, 2027.');
+      showToast("Photo snapped! Developing on Feb 13th, 2027.");
     } catch (err) {
       console.error(err);
-      showToast('Failed to save photo.');
+      showToast("Failed to save photo.");
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -718,19 +640,32 @@ export default function App() {
   };
 
   const currentUid = user?.uid || 'preview-guest-user';
-  const myPhotosCount = photos.filter((p) => p.userId === currentUid).length;
+  const myPhotosCount = photos.filter(p => p.userId === currentUid).length;
   const photosRemaining = Math.max(0, MAX_PHOTOS_PER_USER - myPhotosCount);
   const isRevealed = new Date() >= WEDDING_DATE || demoReveal;
 
   return (
     <div ref={scrollContainerRef} className="relative bg-[#f7efe2] text-[#7a2640] font-sans selection:bg-[#e6b8c6] selection:text-[#4a1428]" style={{ height: '750vh' }}>
+      
+      {/* Invitation theme: fonts + background art */}
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400;500;600&display=swap');
+.font-serif{font-family:'Cormorant Garamond',Georgia,serif!important}
+.font-sans{font-family:'Jost',system-ui,sans-serif!important}
+h1,h2{font-family:'Great Vibes','Pinyon Script',cursive!important;font-weight:400!important}
+h1 *,h2 *{font-style:normal!important;font-family:inherit!important}
+.inv-paper{background:#faf6ef url(./invitation/paper.jpg) center/cover}
+.inv-glow{background:radial-gradient(ellipse at center,rgba(255,252,246,.65) 0%,rgba(255,252,246,0) 70%)}
+.inv-band{background:url(./invitation/band.jpg) center/100% 100%;box-shadow:0 -6px 14px rgba(120,80,40,.12)}
+.inv-pattern{background:url(./invitation/pattern.webp) center/130px;opacity:.5}
+.inv-gold{background:linear-gradient(90deg,#8c6410,#e6c868 30%,#a67c1c 55%,#e9d27a 80%,#8c6410)}`}</style>
+
       {/* Subtle Floating Golden Dust Particles */}
       <FloatingParticles />
 
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
-          <motion.div
+          <motion.div 
             initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -50 }}
             className="fixed top-20 left-1/2 -translate-x-1/2 z-[110] bg-[#fbf4e8] text-[#7a2640] px-6 py-3 rounded-full shadow-2xl font-medium text-sm border border-[#f0e2cf] text-center max-w-[90vw] sm:min-w-max"
           >
@@ -756,7 +691,7 @@ export default function App() {
               onClick={(e) => e.stopPropagation()}
               className="bg-[#fbf4e8] text-[#7a2640] w-full max-w-md rounded-sm p-6 sm:p-8 shadow-2xl border border-[#e0c9a6] relative overflow-hidden"
             >
-              <button
+              <button 
                 onClick={() => setIsQrModalOpen(false)}
                 className="absolute top-4 right-4 p-2 text-[#a9781f] hover:text-[#7a2640] transition-colors"
                 aria-label="Close QR Modal"
@@ -775,9 +710,9 @@ export default function App() {
 
                 {/* QR Code Frame */}
                 <div className="my-6 inline-block p-4 bg-white rounded-xl shadow-inner border border-[#f0e2cf]">
-                  <img
-                    src={qrCodeImageUrl}
-                    alt="Guest POV Camera QR Code"
+                  <img 
+                    src={qrCodeImageUrl} 
+                    alt="Guest POV Camera QR Code" 
                     className="w-48 h-48 sm:w-56 sm:h-56 object-contain mx-auto"
                   />
                   <div className="mt-3 pt-2 border-t border-[#fbf4e8] flex items-center justify-center gap-1.5 text-[11px] font-serif italic text-[#8a5a3a]">
@@ -871,7 +806,7 @@ export default function App() {
           </div>
           <span className="font-serif tracking-widest uppercase text-sm font-semibold opacity-90 hidden sm:block">Megha & Dhruv</span>
         </div>
-
+        
         <div className="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
           <button onClick={() => scrollToSection(0)} className="hover:text-[#9a6b14] transition-colors">Home</button>
           <button onClick={() => scrollToSection(0.24)} className="hover:text-[#9a6b14] transition-colors">Memories</button>
@@ -880,8 +815,8 @@ export default function App() {
             <Camera size={14} />
             POV Gallery
           </button>
-          <button
-            onClick={() => setIsQrModalOpen(true)}
+          <button 
+            onClick={() => setIsQrModalOpen(true)} 
             className="text-[#b03a5b] hover:text-[#7a2640] transition-colors flex items-center gap-1.5 border border-[#a8486a] px-3 py-1.5 rounded-full text-xs uppercase tracking-wider"
           >
             <QrCode size={13} />
@@ -891,14 +826,14 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
-          <button
+          <button 
             onClick={() => setIsQrModalOpen(true)}
             className="p-2 text-[#9a6b14] hover:text-[#7a2640] border border-[#8f3150] rounded-full"
             aria-label="Open QR Code"
           >
             <QrCode size={18} />
           </button>
-          <button className="p-2 text-[#9a6b14]" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label="Toggle Menu">
+          <button className="p-2 text-[#9a6b14]" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
@@ -907,7 +842,7 @@ export default function App() {
       {/* Mobile Drawer Menu */}
       <AnimatePresence>
         {isMobileMenuOpen && (
-          <motion.div
+          <motion.div 
             initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
             className="fixed inset-0 z-40 bg-[#fbf3e6]/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8 text-2xl font-serif pt-16"
           >
@@ -915,8 +850,8 @@ export default function App() {
             <button onClick={() => scrollToSection(0.24)} className="hover:text-[#9a6b14] transition-colors">Memories</button>
             <button onClick={() => scrollToSection(0.50)} className="hover:text-[#9a6b14] transition-colors">Events</button>
             <button onClick={() => scrollToSection(0.68)} className="hover:text-[#9a6b14] transition-colors">POV Gallery</button>
-            <button
-              onClick={() => { setIsMobileMenuOpen(false); setIsQrModalOpen(true); }}
+            <button 
+              onClick={() => { setIsMobileMenuOpen(false); setIsQrModalOpen(true); }} 
               className="flex items-center gap-2 text-lg text-[#b03a5b] border border-[#a8486a] px-5 py-2 rounded-full"
             >
               <QrCode size={18} /> Venue QR Code
@@ -964,35 +899,15 @@ export default function App() {
             <rect width="100%" height="100%" filter="url(#invitation-cotton-paper)" />
           </svg>
           <div className="absolute inset-0 inv-glow" />
-          <img
-            src="/invitation/lanA.webp"
-            alt=""
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            className="absolute top-0 left-[7%] md:left-[13%] h-[34vh] md:h-[46vh] w-auto opacity-95"
-          />
-          <img
-            src="/invitation/lanB.webp"
-            alt=""
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            className="absolute top-0 right-[7%] md:right-[13%] h-[46vh] md:h-[58vh] w-auto opacity-95"
-          />
+          <img src="invitation/lanA.webp" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute top-0 left-[7%] md:left-[13%] h-[34vh] md:h-[46vh] w-auto opacity-95" />
+          <img src="invitation/lanB.webp" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute top-0 right-[7%] md:right-[13%] h-[46vh] md:h-[58vh] w-auto opacity-95" />
           <div className="absolute bottom-0 left-0 right-0 h-[13vh] md:h-[17vh] inv-band">
             <div className="absolute inset-0 inv-pattern" />
             <div className="absolute left-0 right-0 top-0 h-[3px] inv-gold" />
             <div className="absolute left-0 right-0 top-[7px] h-[1px] inv-gold" />
           </div>
-          <img
-            src="/invitation/clusL.webp"
-            alt=""
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            className="absolute bottom-0 -left-[3vw] w-[34vw] md:w-[24vw] max-w-[380px] h-auto"
-          />
-          <img
-            src="/invitation/clusR.webp"
-            alt=""
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            className="absolute bottom-0 -right-[3vw] w-[38vw] md:w-[27vw] max-w-[440px] h-auto"
-          />
+          <img src="invitation/clusL.webp" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute bottom-0 -left-[3vw] w-[34vw] md:w-[24vw] max-w-[380px] h-auto" />
+          <img src="invitation/clusR.webp" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute bottom-0 -right-[3vw] w-[38vw] md:w-[27vw] max-w-[440px] h-auto" />
         </div>
 
         {/* ================= SCENE 1: HERO ================= */}
@@ -1003,19 +918,19 @@ export default function App() {
           {/* Faint Couple Portrait Background Layer on Home Page */}
           <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
             <img
-              src="IMG_8012.jpg"
+              src="images/IMG_8012.jpg"
               onError={(e) => {
                 const img = e.currentTarget;
                 if (!img.dataset.fallbackTried) {
                   img.dataset.fallbackTried = '1';
-                  img.src = 'IMG_8012_2.jpg';
+                  img.src = 'IMG_8012.jpg';
                 } else {
                   img.style.display = 'none';
                 }
               }}
               alt=""
               aria-hidden="true"
-              className="w-full h-full object-cover object-center opacity-[0.17] mix-blend-multiply scale-105 filter sepia-[0.15] contrast-[0.95]"
+              className="w-full h-full object-cover object-[center_35%] opacity-[0.17] mix-blend-multiply scale-105 filter sepia-[0.15] contrast-[0.95]"
             />
             <div
               className="absolute inset-0"
@@ -1101,7 +1016,7 @@ export default function App() {
                 <span>Scroll to Begin</span>
                 <motion.div
                   animate={{ y: [0, 5, 0] }}
-                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
                 >
                   <ChevronDown size={18} />
                 </motion.div>
@@ -1147,7 +1062,7 @@ export default function App() {
 
           {/* Horizontal Polaroid Strip */}
           <div className="relative z-20 w-full h-[64vh] flex items-center overflow-hidden">
-            <motion.div
+            <motion.div 
               style={{ x: memoriesStripX }}
               className="flex items-center gap-8 md:gap-10 px-8 md:px-16"
             >
@@ -1198,20 +1113,20 @@ export default function App() {
         </motion.div>
 
         {/* ================= SCENE 3: EVENTS ================= */}
-        <motion.div
-          style={{ opacity: eventsOpacity, scale: eventsScale, y: eventsY, pointerEvents: eventsPointerEvents }}
+        <motion.div 
+          style={{ opacity: eventsOpacity, scale: eventsScale, y: eventsY, pointerEvents: eventsPointerEvents }} 
           className="absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 md:p-12 z-20 bg-transparent"
         >
           <div className="relative z-10 w-full max-w-6xl mx-auto space-y-8 md:space-y-10 -translate-y-3 md:-translate-y-4">
             <div className="text-center">
-              <h2 className="text-4xl md:text-6xl font-serif text-[#b03a5b] mb-4">The Celebrations</h2>
+              <h2 className="text-4xl md:text-6xl font-serif text-[#b03a5b]  mb-4">The Celebrations</h2>
               <div className="h-[1px] w-24 bg-[#c9a661] mx-auto"></div>
             </div>
 
             <div className="grid md:grid-cols-2 gap-12 md:gap-24 relative">
               <div className="text-center md:text-right space-y-4">
-                <h3 className="text-2xl font-serif text-[#9a6b14] italic">Sangheet Sandhya</h3>
-                <div className="text-[#9a6b14] uppercase tracking-widest text-xs space-y-2 py-4">
+                <h3 className="text-2xl font-serif text-[#9a6b14] italic ">Sangheet Sandhya</h3>
+                <div className="text-[#9a6b14] uppercase tracking-widest text-xs space-y-2 py-4 ">
                   <p>Thursday, February 11th, 2027</p>
                   <p className="max-w-xs mx-auto md:ml-auto md:mr-0 leading-relaxed">
                     41 Samaj vadi, Ambapur - Koba Approach Rd, Ambapur, Gujarat 382419, India
@@ -1228,16 +1143,16 @@ export default function App() {
                     </a>
                   </div>
                 </div>
-                <p className="text-[#9a6b14] text-sm font-light">
-                  6:00 PM: Dinner followed by a<br />Live Concert & Dancing
+                <p className="text-[#9a6b14] text-sm font-light ">
+                  6:00 PM: Dinner followed by a<br/>Live Concert & Dancing
                 </p>
               </div>
-
+              
               <div className="hidden md:block absolute left-1/2 top-1/4 bottom-1/4 w-[1px] bg-[#c9a661]/40 -translate-x-1/2"></div>
 
               <div className="text-center md:text-left space-y-4">
-                <h3 className="text-2xl font-serif text-[#9a6b14] italic">The Wedding Ceremony</h3>
-                <div className="text-[#9a6b14] uppercase tracking-widest text-xs space-y-2 py-4">
+                <h3 className="text-2xl font-serif text-[#9a6b14] italic ">The Wedding Ceremony</h3>
+                <div className="text-[#9a6b14] uppercase tracking-widest text-xs space-y-2 py-4 ">
                   <p>Friday, February 12th, 2027</p>
                   <p className="max-w-xs mx-auto md:ml-0 md:mr-auto leading-relaxed">
                     Zodiac Party Plot. Temple, Shaligram Lakeview Lane, behind Vaishnodevi Circle, opposite AUDA Garden, Khoraj, Gujarat 382501 / 382421, India
@@ -1254,9 +1169,9 @@ export default function App() {
                     </a>
                   </div>
                 </div>
-                <p className="text-[#9a6b14] text-sm font-light leading-relaxed">
-                  - 4:00 PM: Baraat Welcome<br />
-                  - Wedding Ceremony to follow<br />
+                <p className="text-[#9a6b14] text-sm font-light leading-relaxed ">
+                  - 4:00 PM: Baraat Welcome<br/>
+                  - Wedding Ceremony to follow<br/>
                   - Dinner & Celebrations thereafter
                 </p>
               </div>
@@ -1270,22 +1185,22 @@ export default function App() {
         </motion.div>
 
         {/* ================= SCENE 4: POV GALLERY & QR CAMERA ================= */}
-        <motion.div
+        <motion.div 
           id="pov"
-          style={{ opacity: galleryOpacity, scale: galleryScale, y: galleryY, pointerEvents: galleryPointerEvents }}
+          style={{ opacity: galleryOpacity, scale: galleryScale, y: galleryY, pointerEvents: galleryPointerEvents }} 
           className="absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 md:p-12 z-30 bg-transparent"
         >
           <div className="absolute top-20 md:top-24 left-6 right-6 md:left-12 md:right-12 flex flex-wrap justify-between items-center gap-4 z-30">
             <div>
               <div className="flex items-center gap-3">
-                <h2 className="text-3xl md:text-5xl font-serif text-[#b03a5b]">Guest POV</h2>
+                <h2 className="text-3xl md:text-5xl font-serif text-[#b03a5b] ">Guest POV</h2>
                 {qrLandingBanner && (
                   <span className="px-3 py-1 bg-amber-500/20 border border-amber-600/50 text-amber-900 text-xs rounded-full font-medium flex items-center gap-1 backdrop-blur-sm">
                     <Sparkles size={12} /> QR Active
                   </span>
                 )}
               </div>
-              <p className="text-[#9a6b14] text-xs md:text-sm mt-1">
+              <p className="text-[#9a6b14] text-xs md:text-sm mt-1 ">
                 Snap photos on your disposable camera or scan the venue QR. Photos develop automatically on <span className="text-[#b03a5b] font-medium">February 13th, 2027</span>.
               </p>
             </div>
@@ -1301,7 +1216,7 @@ export default function App() {
 
               <div className="flex items-center gap-2 bg-[#4a1428]/70 backdrop-blur-sm px-3 py-1.5 rounded-full border border-[#a8486a]/70">
                 <span className="text-[11px] text-[#f0e2cf] tracking-wider uppercase font-semibold">Demo Reveal</span>
-                <button
+                <button 
                   onClick={() => setDemoReveal(!demoReveal)}
                   className={`relative inline-flex h-5 w-10 items-center rounded-full transition-colors ${demoReveal ? 'bg-[#f0e2cf]' : 'bg-[#a8486a]'}`}
                   aria-label="Toggle Demo Photo Reveal"
@@ -1322,7 +1237,7 @@ export default function App() {
                   </div>
                   <div className="absolute top-4 left-4 flex items-center gap-2">
                     <div className="w-14 h-7 rounded bg-[#7a2640] border-2 border-[#a8486a] shadow-inner"></div>
-                    <button
+                    <button 
                       onClick={() => setIsQrModalOpen(true)}
                       title="Show QR Code for Guests"
                       className="p-1.5 rounded-lg bg-[#7a2640]/80 border border-[#a8486a] text-[#e0c9a6] hover:text-white transition-colors"
@@ -1330,16 +1245,16 @@ export default function App() {
                       <QrCode size={16} />
                     </button>
                   </div>
-
+                  
                   <div className="p-8 pt-20 pb-10 flex flex-col items-center text-center relative z-10">
                     <h3 className="font-serif text-3xl mb-1 text-[#fbf4e8]">Flash & Snap</h3>
                     <p className="text-[10px] text-[#c9a661] tracking-[0.2em] uppercase mb-2 font-bold">{photosRemaining} Shots Remaining</p>
                     <p className="text-[11px] text-[#c9a661] font-serif italic mb-6">
                       Tap lens to capture or upload from phone
                     </p>
-
-                    <div
-                      className="relative group cursor-pointer"
+                    
+                    <div 
+                      className="relative group cursor-pointer" 
                       onClick={() => !isUploading && photosRemaining > 0 && fileInputRef.current?.click()}
                     >
                       <div className={`w-32 h-32 rounded-full border-4 border-[#8a5a3a] flex items-center justify-center transition-all duration-300 shadow-inner ${photosRemaining > 0 ? 'group-hover:border-[#e0c9a6] bg-[#a8486a]' : 'opacity-50'}`}>
@@ -1351,18 +1266,18 @@ export default function App() {
                           )}
                         </div>
                       </div>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        ref={fileInputRef}
-                        onChange={handlePhotoUpload}
-                        className="hidden"
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        ref={fileInputRef} 
+                        onChange={handlePhotoUpload} 
+                        className="hidden" 
                       />
                     </div>
 
                     <div className="mt-6 pt-4 border-t border-[#a8486a]/60 w-full flex items-center justify-between text-[11px] text-[#c9a661]">
                       <span>Reveals: Feb 13, 2027</span>
-                      <button
+                      <button 
                         onClick={() => setIsQrModalOpen(true)}
                         className="underline hover:text-[#f0e2cf] transition-colors flex items-center gap-1"
                       >
@@ -1377,29 +1292,29 @@ export default function App() {
             {/* Developing Polaroid Strip Gallery */}
             <div className="w-full md:w-2/3 h-full relative overflow-hidden flex items-center justify-start rounded-xl">
               {photos.length === 0 ? (
-                <div className="w-full flex flex-col items-center justify-center opacity-75 text-[#9a6b14] h-full border border-dashed border-[#c9a661] rounded-xl bg-white/30 backdrop-blur-xs">
+                <div className="w-full flex flex-col items-center justify-center opacity-75 text-[#9a6b14] h-full border border-dashed border-[#c9a661] rounded-xl bg-white/30 backdrop-blur-sm">
                   <ImageIcon size={48} className="mb-4 opacity-70" />
                   <p className="font-serif italic text-xl">Waiting for the first snap...</p>
                 </div>
               ) : (
-                <motion.div
-                  style={{ x: galleryPhotosX }}
+                <motion.div 
+                  style={{ x: galleryPhotosX }} 
                   className="flex gap-6 items-center px-6 md:px-4 absolute left-0"
                 >
                   {photos.map((photo, index) => (
-                    <div
-                      key={photo.id}
+                    <div 
+                      key={photo.id} 
                       className={`relative w-60 md:w-72 flex-shrink-0 bg-[#fbf4e8] p-4 pb-14 shadow-2xl rounded-sm transition-all duration-700 ${
                         index % 2 === 0 ? 'rotate-2 md:translate-y-3' : '-rotate-2 md:-translate-y-3'
                       } ${!isRevealed ? 'grayscale opacity-90' : 'hover:scale-105 hover:z-50 hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)] cursor-pointer'}`}
                     >
                       <div className="w-full aspect-[3/4] bg-[#7a2640] overflow-hidden rounded relative">
-                        <img
-                          src={photo.imageData}
-                          alt="POV Snap"
+                        <img 
+                          src={photo.imageData} 
+                          alt="POV Snap" 
                           className={`w-full h-full object-cover transition-all duration-1000 ${
                             isRevealed ? 'filter-none scale-100' : 'blur-xl scale-110'
-                          }`}
+                          }`} 
                         />
                         {!isRevealed && (
                           <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#4a1428]/45 p-4 text-center">
@@ -1423,8 +1338,8 @@ export default function App() {
         </motion.div>
 
         {/* ================= SCENE 5: RSVP ================= */}
-        <motion.div
-          style={{ opacity: rsvpOpacity, scale: rsvpScale, y: rsvpY, pointerEvents: rsvpPointerEvents }}
+        <motion.div 
+          style={{ opacity: rsvpOpacity, scale: rsvpScale, y: rsvpY, pointerEvents: rsvpPointerEvents }} 
           className="absolute inset-0 w-full h-full overflow-y-auto overflow-x-hidden pt-20 pb-24 px-4 sm:px-6 z-40 bg-transparent"
         >
           <div className="min-h-full w-full flex flex-col items-center justify-center">
@@ -1467,8 +1382,8 @@ export default function App() {
                     <label className="block text-xs font-bold uppercase tracking-widest text-[#a9781f] mb-1 flex items-center gap-2">
                       <User size={14} /> Full Name
                     </label>
-                    <input
-                      required type="text" value={rsvpForm.name} onChange={(e) => setRsvpForm({ ...rsvpForm, name: e.target.value })}
+                    <input 
+                      required type="text" value={rsvpForm.name} onChange={e => setRsvpForm({...rsvpForm, name: e.target.value})}
                       className="w-full px-0 py-1 bg-transparent border-b-2 border-[#e0c9a6] focus:border-[#8f3150] focus:outline-none transition-colors text-[#7a2640] text-base sm:text-lg font-serif placeholder:text-[#e0c9a6] placeholder:italic"
                       placeholder="Jane Doe"
                     />
@@ -1479,8 +1394,8 @@ export default function App() {
                       <label className="block text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.11em] text-[#a9781f] mb-1 whitespace-nowrap">
                         Guests Attending Sangheet
                       </label>
-                      <input
-                        required type="number" min="0" max="15" value={rsvpForm.sangeetGuests} onChange={(e) => setRsvpForm({ ...rsvpForm, sangeetGuests: e.target.value })}
+                      <input 
+                        required type="number" min="0" max="15" value={rsvpForm.sangeetGuests} onChange={e => setRsvpForm({...rsvpForm, sangeetGuests: e.target.value})}
                         className="w-full px-0 py-1.5 bg-transparent border-b-2 border-[#e0c9a6] focus:border-[#8f3150] focus:outline-none transition-colors text-[#7a2640] text-base font-sans placeholder:text-[#e0c9a6] placeholder:italic text-center"
                         placeholder="_____"
                       />
@@ -1489,8 +1404,8 @@ export default function App() {
                       <label className="block text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.11em] text-[#a9781f] mb-1 whitespace-nowrap">
                         Guests Attending Wedding
                       </label>
-                      <input
-                        required type="number" min="0" max="15" value={rsvpForm.weddingGuests} onChange={(e) => setRsvpForm({ ...rsvpForm, weddingGuests: e.target.value })}
+                      <input 
+                        required type="number" min="0" max="15" value={rsvpForm.weddingGuests} onChange={e => setRsvpForm({...rsvpForm, weddingGuests: e.target.value})}
                         className="w-full px-0 py-1.5 bg-transparent border-b-2 border-[#e0c9a6] focus:border-[#8f3150] focus:outline-none transition-colors text-[#7a2640] text-base font-sans placeholder:text-[#e0c9a6] placeholder:italic text-center"
                         placeholder="_____"
                       />
@@ -1501,8 +1416,8 @@ export default function App() {
                     <label className="block text-xs font-bold uppercase tracking-widest text-[#a9781f] mb-1 flex items-center gap-2">
                       <MessageCircle size={14} /> WhatsApp Phone Number (For RSVP Confirmation)
                     </label>
-                    <input
-                      required type="tel" value={rsvpForm.whatsapp} onChange={(e) => setRsvpForm({ ...rsvpForm, whatsapp: e.target.value })}
+                    <input 
+                      required type="tel" value={rsvpForm.whatsapp} onChange={e => setRsvpForm({...rsvpForm, whatsapp: e.target.value})}
                       className="w-full px-0 py-1.5 bg-transparent border-b-2 border-[#e0c9a6] focus:border-[#8f3150] focus:outline-none transition-colors text-[#7a2640] text-base font-sans placeholder:text-[#e0c9a6] placeholder:italic"
                       placeholder="+1 (555) 123-4567 or +91 98765 43210"
                     />
@@ -1511,7 +1426,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  <button
+                  <button 
                     type="submit"
                     className="w-full bg-[#7a2640] text-[#fbf4e8] py-3.5 mt-2 hover:bg-[#8f3150] transition-all font-serif tracking-widest uppercase text-sm font-semibold hover:shadow-xl hover:-translate-y-1 active:translate-y-0 flex items-center justify-center gap-2"
                   >
@@ -1520,7 +1435,7 @@ export default function App() {
                   </button>
                 </form>
               </TiltWrapper>
-
+              
               <div className="text-center mt-3.5 text-[#9a6b14] text-xs tracking-[0.2em] uppercase">
                 meghawithdhruv@gmail.com
               </div>
