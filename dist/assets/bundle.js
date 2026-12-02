@@ -35568,11 +35568,13 @@
 	};
 
 	// Exact Ornamental Lord Ganesha & Overlapping Gold Cursive MD Monogram matching "Megha & Dhruv"
-	const InvitationGaneshMonogram = () => /*#__PURE__*/jsxRuntimeExports.jsx("div", {
+	const InvitationGaneshMonogram = ({
+	  className = "w-40 h-40 sm:w-48 sm:h-48 md:w-52 md:h-52"
+	}) => /*#__PURE__*/jsxRuntimeExports.jsx("div", {
 	  className: "relative inline-flex items-center justify-center select-none mx-auto",
 	  children: /*#__PURE__*/jsxRuntimeExports.jsxs("svg", {
 	    viewBox: "0 0 420 420",
-	    className: "w-40 h-40 sm:w-48 sm:h-48 md:w-52 md:h-52 overflow-visible drop-shadow-[0_6px_16px_rgba(176,58,91,0.16)]",
+	    className: `${className} overflow-visible drop-shadow-[0_6px_16px_rgba(176,58,91,0.16)]`,
 	    fill: "none",
 	    xmlns: "http://www.w3.org/2000/svg",
 	    role: "img",
@@ -36403,171 +36405,194 @@ h1 *,h2 *{font-style:normal!important;font-family:inherit!important}
 	          },
 	          className: "absolute bottom-0 -right-[3vw] w-[38vw] md:w-[27vw] max-w-[440px] h-auto"
 	        })]
-	      }), /*#__PURE__*/jsxRuntimeExports.jsxs(motion.div, {
+	      }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.div, {
 	        style: {
 	          opacity: heroOpacity,
 	          scale: heroScale,
 	          y: heroY,
 	          pointerEvents: heroPointerEvents
 	        },
-	        className: "absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center z-10 bg-transparent",
-	        children: [/*#__PURE__*/jsxRuntimeExports.jsxs("div", {
-	          className: "absolute inset-0 z-0 pointer-events-none overflow-hidden",
-	          children: [/*#__PURE__*/jsxRuntimeExports.jsx("img", {
-	            src: "images/IMG_8012.jpg",
-	            onError: e => {
-	              const img = e.currentTarget;
-	              if (!img.dataset.fallbackTried) {
-	                img.dataset.fallbackTried = '1';
-	                img.src = 'IMG_8012.jpg';
-	              } else {
-	                img.style.display = 'none';
-	              }
-	            },
-	            alt: "",
-	            "aria-hidden": "true",
-	            className: "w-full h-full object-cover object-[center_35%] opacity-[0.42] mix-blend-multiply scale-105 filter sepia-[0.12] contrast-[1.02]"
-	          }), /*#__PURE__*/jsxRuntimeExports.jsx("div", {
-	            className: "absolute inset-0",
-	            style: {
-	              background: 'radial-gradient(circle at center, rgba(247, 239, 226, 0.25) 0%, rgba(247, 239, 226, 0.48) 58%, rgba(247, 239, 226, 0.78) 100%)'
-	            }
-	          })]
-	        }), /*#__PURE__*/jsxRuntimeExports.jsxs("div", {
-	          className: "relative z-10 max-w-3xl mx-auto space-y-2 sm:space-y-2.5 px-4 pt-12 sm:pt-10",
-	          children: [/*#__PURE__*/jsxRuntimeExports.jsx(motion.p, {
+	        className: "absolute inset-0 w-full h-full flex flex-col items-center justify-center px-4 sm:px-8 pt-16 pb-14 md:pb-20 text-center z-10 bg-transparent",
+	        children: /*#__PURE__*/jsxRuntimeExports.jsxs("div", {
+	          className: "relative z-10 w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 items-center gap-4 sm:gap-6 md:gap-10",
+	          children: [/*#__PURE__*/jsxRuntimeExports.jsx(motion.div, {
 	            initial: {
 	              opacity: 0,
-	              y: 12
+	              y: 18,
+	              scale: 0.96
 	            },
 	            animate: {
 	              opacity: 1,
-	              y: 0
-	            },
-	            transition: {
-	              duration: 0.9
-	            },
-	            className: "text-[11px] sm:text-xs uppercase tracking-[0.3em] text-[#9a6b14] font-semibold",
-	            children: "|| Om Shree Ganeshaya Namah ||"
-	          }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.div, {
-	            initial: {
-	              opacity: 0,
-	              scale: 0.92
-	            },
-	            animate: {
-	              opacity: 1,
+	              y: 0,
 	              scale: 1
 	            },
 	            transition: {
 	              duration: 1,
 	              delay: 0.08
 	            },
-	            className: "flex items-center justify-center mb-6 md:mb-8",
-	            children: /*#__PURE__*/jsxRuntimeExports.jsx(InvitationGaneshMonogram, {})
-	          }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.p, {
-	            initial: {
-	              opacity: 0,
-	              y: 10
-	            },
-	            animate: {
-	              opacity: 1,
-	              y: 0
-	            },
-	            transition: {
-	              duration: 0.95,
-	              delay: 0.14
-	            },
-	            className: "font-serif italic text-lg md:text-xl text-[#8a5a3a] tracking-wide max-w-xl mx-auto",
-	            children: "Together with their families"
-	          }), /*#__PURE__*/jsxRuntimeExports.jsxs(motion.h1, {
-	            initial: {
-	              opacity: 0,
-	              scale: 0.95
-	            },
-	            animate: {
-	              opacity: 1,
-	              scale: 1
-	            },
-	            transition: {
-	              duration: 1.1,
-	              delay: 0.2
-	            },
-	            className: "text-5xl sm:text-7xl md:text-8xl text-[#b03a5b] leading-none pt-0.5 drop-shadow-sm",
-	            children: ["Megha ", /*#__PURE__*/jsxRuntimeExports.jsx("span", {
-	              className: "text-[#b03a5b] text-3xl sm:text-5xl md:text-6xl align-middle mx-1",
-	              children: "&"
-	            }), " Dhruv"]
-	          }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.p, {
-	            initial: {
-	              opacity: 0,
-	              y: 12
-	            },
-	            animate: {
-	              opacity: 1,
-	              y: 0
-	            },
-	            transition: {
-	              duration: 1,
-	              delay: 0.28
-	            },
-	            className: "font-serif italic text-lg md:text-xl text-[#8a5a3a] tracking-wide max-w-xl mx-auto",
-	            children: "are requesting your gracious presence at their wedding on"
-	          }), /*#__PURE__*/jsxRuntimeExports.jsxs(motion.div, {
-	            initial: {
-	              opacity: 0,
-	              y: 14
-	            },
-	            animate: {
-	              opacity: 1,
-	              y: 0
-	            },
-	            transition: {
-	              duration: 1,
-	              delay: 0.36
-	            },
-	            className: "space-y-1 pt-0.5",
-	            children: [/*#__PURE__*/jsxRuntimeExports.jsx("div", {
-	              className: "h-[1px] w-28 bg-[#c9a661] mx-auto mb-2"
-	            }), /*#__PURE__*/jsxRuntimeExports.jsx("p", {
-	              className: "font-serif text-xl sm:text-2xl text-[#7a2640] font-semibold tracking-wide",
-	              children: "Friday, February 12th, 2027"
-	            }), /*#__PURE__*/jsxRuntimeExports.jsx("p", {
-	              className: "uppercase tracking-[0.25em] text-[11px] sm:text-xs text-[#9a6b14] font-semibold",
-	              children: "Ahmedabad, Gujarat"
-	            })]
-	          }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.div, {
-	            initial: {
-	              opacity: 0
-	            },
-	            animate: {
-	              opacity: 1
-	            },
-	            transition: {
-	              duration: 1,
-	              delay: 0.52
-	            },
-	            className: "pt-2 flex flex-col items-center gap-1 text-[#9a6b14]",
-	            children: /*#__PURE__*/jsxRuntimeExports.jsxs("button", {
-	              onClick: () => scrollToSection(0.24),
-	              className: "group flex flex-col items-center gap-1 text-[11px] uppercase tracking-[0.25em] font-semibold hover:text-[#7a2640] transition-colors",
-	              children: [/*#__PURE__*/jsxRuntimeExports.jsx("span", {
-	                children: "Scroll to Begin"
-	              }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.div, {
-	                animate: {
-	                  y: [0, 5, 0]
-	                },
-	                transition: {
-	                  duration: 1.8,
-	                  repeat: Infinity,
-	                  ease: "easeInOut"
-	                },
-	                children: /*#__PURE__*/jsxRuntimeExports.jsx(ChevronDown, {
-	                  size: 18
+	            className: "md:col-span-5 flex justify-center md:justify-end",
+	            children: /*#__PURE__*/jsxRuntimeExports.jsx(TiltWrapper, {
+	              children: /*#__PURE__*/jsxRuntimeExports.jsx("div", {
+	                className: "rounded-t-[999px] rounded-b-xl p-2 sm:p-2.5 bg-[#fbf4e8]/95 border border-[#c9a661]/85 shadow-[0_22px_55px_rgba(74,20,40,0.18)]",
+	                children: /*#__PURE__*/jsxRuntimeExports.jsxs("div", {
+	                  className: "relative rounded-t-[999px] rounded-b-lg overflow-hidden border border-[#c9a661]/35 bg-[#f7efe2]",
+	                  children: [/*#__PURE__*/jsxRuntimeExports.jsx("img", {
+	                    src: "images/IMG_8012.jpg",
+	                    onError: e => {
+	                      const img = e.currentTarget;
+	                      if (!img.dataset.fallbackTried) {
+	                        img.dataset.fallbackTried = '1';
+	                        img.src = 'IMG_8012.jpg';
+	                      } else {
+	                        img.style.display = 'none';
+	                      }
+	                    },
+	                    alt: "Megha & Dhruv",
+	                    className: "w-[34vw] max-w-[155px] sm:max-w-[195px] md:w-[270px] lg:w-[310px] md:max-w-none aspect-[3/4] object-cover object-[center_35%]"
+	                  }), /*#__PURE__*/jsxRuntimeExports.jsx("div", {
+	                    className: "pointer-events-none absolute inset-0 rounded-t-[999px] rounded-b-lg ring-1 ring-inset ring-[#c9a661]/25"
+	                  })]
 	                })
-	              })]
+	              })
 	            })
+	          }), /*#__PURE__*/jsxRuntimeExports.jsxs("div", {
+	            className: "md:col-span-7 flex flex-col items-center text-center space-y-1 sm:space-y-2",
+	            children: [/*#__PURE__*/jsxRuntimeExports.jsx(motion.p, {
+	              initial: {
+	                opacity: 0,
+	                y: 12
+	              },
+	              animate: {
+	                opacity: 1,
+	                y: 0
+	              },
+	              transition: {
+	                duration: 0.9
+	              },
+	              className: "text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#9a6b14] font-semibold",
+	              children: "|| Om Shree Ganeshaya Namah ||"
+	            }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.div, {
+	              initial: {
+	                opacity: 0,
+	                scale: 0.92
+	              },
+	              animate: {
+	                opacity: 1,
+	                scale: 1
+	              },
+	              transition: {
+	                duration: 1,
+	                delay: 0.08
+	              },
+	              className: "flex items-center justify-center py-0.5 md:py-1",
+	              children: /*#__PURE__*/jsxRuntimeExports.jsx(InvitationGaneshMonogram, {
+	                className: "w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-40 lg:h-40"
+	              })
+	            }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.p, {
+	              initial: {
+	                opacity: 0,
+	                y: 10
+	              },
+	              animate: {
+	                opacity: 1,
+	                y: 0
+	              },
+	              transition: {
+	                duration: 0.95,
+	                delay: 0.14
+	              },
+	              className: "font-serif italic text-base sm:text-lg md:text-xl text-[#8a5a3a] tracking-wide max-w-xl mx-auto",
+	              children: "Together with their families"
+	            }), /*#__PURE__*/jsxRuntimeExports.jsxs(motion.h1, {
+	              initial: {
+	                opacity: 0,
+	                scale: 0.95
+	              },
+	              animate: {
+	                opacity: 1,
+	                scale: 1
+	              },
+	              transition: {
+	                duration: 1.1,
+	                delay: 0.2
+	              },
+	              className: "text-4xl sm:text-6xl md:text-7xl lg:text-[5rem] text-[#b03a5b] leading-none pt-0.5 drop-shadow-sm",
+	              children: ["Megha ", /*#__PURE__*/jsxRuntimeExports.jsx("span", {
+	                className: "text-[#b03a5b] text-2xl sm:text-4xl md:text-5xl align-middle mx-1",
+	                children: "&"
+	              }), " Dhruv"]
+	            }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.p, {
+	              initial: {
+	                opacity: 0,
+	                y: 12
+	              },
+	              animate: {
+	                opacity: 1,
+	                y: 0
+	              },
+	              transition: {
+	                duration: 1,
+	                delay: 0.28
+	              },
+	              className: "font-serif italic text-base sm:text-lg md:text-xl text-[#8a5a3a] tracking-wide max-w-xl mx-auto",
+	              children: "are requesting your gracious presence at their wedding on"
+	            }), /*#__PURE__*/jsxRuntimeExports.jsxs(motion.div, {
+	              initial: {
+	                opacity: 0,
+	                y: 14
+	              },
+	              animate: {
+	                opacity: 1,
+	                y: 0
+	              },
+	              transition: {
+	                duration: 1,
+	                delay: 0.36
+	              },
+	              className: "space-y-0.5 sm:space-y-1 pt-0.5",
+	              children: [/*#__PURE__*/jsxRuntimeExports.jsx("div", {
+	                className: "h-[1px] w-24 sm:w-28 bg-[#c9a661] mx-auto mb-1.5 sm:mb-2"
+	              }), /*#__PURE__*/jsxRuntimeExports.jsx("p", {
+	                className: "font-serif text-lg sm:text-xl md:text-2xl text-[#7a2640] font-semibold tracking-wide",
+	                children: "Friday, February 12th, 2027"
+	              }), /*#__PURE__*/jsxRuntimeExports.jsx("p", {
+	                className: "uppercase tracking-[0.25em] text-[10px] sm:text-xs text-[#9a6b14] font-semibold",
+	                children: "Ahmedabad, Gujarat"
+	              })]
+	            }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.div, {
+	              initial: {
+	                opacity: 0
+	              },
+	              animate: {
+	                opacity: 1
+	              },
+	              transition: {
+	                duration: 1,
+	                delay: 0.52
+	              },
+	              className: "pt-1.5 sm:pt-2 flex flex-col items-center gap-1 text-[#9a6b14]",
+	              children: /*#__PURE__*/jsxRuntimeExports.jsxs("button", {
+	                onClick: () => scrollToSection(0.24),
+	                className: "group flex flex-col items-center gap-1 text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-semibold hover:text-[#7a2640] transition-colors",
+	                children: [/*#__PURE__*/jsxRuntimeExports.jsx("span", {
+	                  children: "Scroll to Begin"
+	                }), /*#__PURE__*/jsxRuntimeExports.jsx(motion.div, {
+	                  animate: {
+	                    y: [0, 5, 0]
+	                  },
+	                  transition: {
+	                    duration: 1.8,
+	                    repeat: Infinity,
+	                    ease: "easeInOut"
+	                  },
+	                  children: /*#__PURE__*/jsxRuntimeExports.jsx(ChevronDown, {
+	                    size: 18
+	                  })
+	                })]
+	              })
+	            })]
 	          })]
-	        })]
+	        })
 	      }), /*#__PURE__*/jsxRuntimeExports.jsxs(motion.div, {
 	        style: {
 	          opacity: memoriesOpacity,
