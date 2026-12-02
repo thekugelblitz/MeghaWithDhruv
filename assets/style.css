@@ -1586,9 +1586,6 @@ video {
 .opacity-\[0\.03\] {
   opacity: 0.03;
 }
-.opacity-\[0\.17\] {
-  opacity: 0.17;
-}
 .opacity-\[0\.42\] {
   opacity: 0.42;
 }
@@ -1646,8 +1643,8 @@ video {
   --tw-blur: blur(24px);
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
-.contrast-\[0\.95\] {
-  --tw-contrast: contrast(0.95);
+.contrast-\[1\.02\] {
+  --tw-contrast: contrast(1.02);
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 .drop-shadow-\[0_6px_16px_rgba\(176\2c 58\2c 91\2c 0\.16\)\] {
@@ -1662,8 +1659,8 @@ video {
   --tw-grayscale: grayscale(100%);
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
-.sepia-\[0\.15\] {
-  --tw-sepia: sepia(0.15);
+.sepia-\[0\.12\] {
+  --tw-sepia: sepia(0.12);
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 .filter {

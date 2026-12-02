@@ -36426,11 +36426,11 @@ h1 *,h2 *{font-style:normal!important;font-family:inherit!important}
 	            },
 	            alt: "",
 	            "aria-hidden": "true",
-	            className: "w-full h-full object-cover object-[center_35%] opacity-[0.17] mix-blend-multiply scale-105 filter sepia-[0.15] contrast-[0.95]"
+	            className: "w-full h-full object-cover object-[center_35%] opacity-[0.42] mix-blend-multiply scale-105 filter sepia-[0.12] contrast-[1.02]"
 	          }), /*#__PURE__*/jsxRuntimeExports.jsx("div", {
 	            className: "absolute inset-0",
 	            style: {
-	              background: 'radial-gradient(circle at center, rgba(247, 239, 226, 0.52) 0%, rgba(247, 239, 226, 0.78) 58%, rgba(247, 239, 226, 0.94) 100%)'
+	              background: 'radial-gradient(circle at center, rgba(247, 239, 226, 0.25) 0%, rgba(247, 239, 226, 0.48) 58%, rgba(247, 239, 226, 0.78) 100%)'
 	            }
 	          })]
 	        }), /*#__PURE__*/jsxRuntimeExports.jsxs("div", {
